@@ -1,0 +1,1421 @@
+/* --- 전역 변수 및 기본 스타일 --- */
+:root {
+    --bg-dark: #090d16;
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-blur: blur(25px);
+    
+    --primary-orange: #f97316;
+    --primary-yellow: #fbbf24;
+    --neon-orange-glow: rgba(249, 115, 22, 0.35);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #64748b;
+    
+    --btn-primary: linear-gradient(135deg, #f97316, #ea580c);
+    --btn-gold: linear-gradient(135deg, #eab308, #ca8a04);
+    
+    --font-outfit: 'Outfit', sans-serif;
+    --font-noto: 'Noto Sans KR', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-noto);
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    padding: 20px;
+}
+
+/* --- 식욕을 자극하는 배경 오라 및 네온 --- */
+.bg-glows {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    overflow: hidden;
+}
+
+.glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.25;
+}
+
+.glow-1 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, #f97316 0%, #7c2d12 100%);
+    top: -100px;
+    left: -100px;
+}
+
+.glow-2 {
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, #ca8a04 0%, #451a03 100%);
+    bottom: -150px;
+    right: -100px;
+}
+
+/* --- 공통 유틸리티 클래스 --- */
+.text-gold { color: var(--primary-yellow); font-weight: 800; }
+.text-yellow { color: #fde047; }
+.text-red { color: #f87171; }
+.text-muted { color: var(--text-muted); }
+.font-large { font-size: 2.2rem; }
+
+/* --- 최상위 컨테이너 --- */
+.game-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* --- 상단 헤더 --- */
+.game-header {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: var(--card-blur);
+    -webkit-backdrop-filter: var(--card-blur);
+    border-radius: 20px;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-emoji {
+    font-size: 2.2rem;
+    animation: bounce 2s infinite ease-in-out;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-5px) scale(1.08); }
+}
+
+.logo-area h1 {
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-family: var(--font-outfit), var(--font-noto);
+}
+
+.stats-panel {
+    display: flex;
+    gap: 32px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-item .label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.stat-item .val {
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-family: var(--font-outfit);
+}
+
+.header-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-icon {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-icon:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--text-primary);
+    transform: scale(1.05);
+}
+
+/* --- 메인 게임 보드 --- */
+.game-board {
+    display: grid;
+    grid-template-columns: 460px 1fr;
+    gap: 20px;
+}
+
+.board-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: var(--card-blur);
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.board-card h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--primary-yellow);
+    border-left: 4px solid var(--primary-orange);
+    padding-left: 8px;
+}
+
+/* --- 영업 상태 카드 --- */
+.status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.status-header h2 {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+}
+
+.status-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 영업 네온 간판 */
+.shop-sign {
+    font-size: 1.8rem;
+    font-weight: 900;
+    padding: 8px 32px;
+    border-radius: 12px;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+.shop-sign.closed {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 2px solid #ef4444;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.15);
+}
+
+.shop-sign.open {
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    border: 2px solid #22c55e;
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.4), inset 0 0 10px rgba(34, 197, 94, 0.2);
+    animation: neonBlink 1.5s infinite alternate;
+}
+
+@keyframes neonBlink {
+    0%, 100% { opacity: 1; }
+    80% { opacity: 0.95; }
+    90% { opacity: 0.85; }
+}
+
+.status-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* 토글 스위치 */
+.toggle-switch {
+    position: relative;
+    width: 60px;
+    height: 30px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-switch label {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ef4444;
+    transition: .3s;
+    border-radius: 30px;
+}
+
+.toggle-switch label:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+}
+
+.toggle-switch input:checked + label {
+    background-color: #22c55e;
+}
+
+.toggle-switch input:checked + label:before {
+    transform: translateX(30px);
+}
+
+/* --- 튀김기 슬롯 --- */
+.fryers-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.fryer-slot {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 12px 16px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 140px;
+    justify-content: center;
+}
+
+.fryer-slot.locked {
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(5px);
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.lock-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    z-index: 2;
+}
+
+.lock-overlay span {
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.lock-overlay small {
+    color: var(--primary-yellow);
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+}
+
+.fryer-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.fryer-status-lbl {
+    color: var(--text-muted);
+}
+
+.fryer-slot.frying .fryer-status-lbl {
+    color: var(--primary-yellow);
+    animation: flash 1s infinite alternate;
+}
+
+@keyframes flash {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+}
+
+.fryer-visual {
+    position: absolute;
+    right: 20px;
+    top: 25px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(251, 191, 36, 0.05);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.fryer-slot.frying .fryer-visual {
+    background: rgba(251, 191, 36, 0.2);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+/* 기름 방울 끓어오르는 애니메이션 */
+.oil-bubble {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.fryer-slot.frying .oil-bubble {
+    opacity: 1;
+    background: radial-gradient(circle, rgba(251,191,36,0.3) 0%, transparent 70%);
+    animation: sizzle 0.5s infinite;
+}
+
+@keyframes sizzle {
+    0% { transform: scale(0.9); opacity: 0.8; }
+    50% { transform: scale(1.15); opacity: 0.9; }
+    100% { transform: scale(0.9); opacity: 0.8; }
+}
+
+.fryer-slot.frying .fry-emoji {
+    animation: shake 0.3s infinite;
+}
+
+@keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(10deg); }
+}
+
+/* 튀김 진행 바 */
+.fryer-progress {
+    width: 60%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-orange), var(--primary-yellow));
+    transition: width 0.1s linear;
+}
+
+/* --- 재고 관리판 --- */
+.stock-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.stock-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+}
+
+.stock-item.locked {
+    opacity: 0.25;
+}
+
+.stock-icon {
+    font-size: 1.5rem;
+}
+
+.stock-name {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+}
+
+.stock-qty {
+    font-size: 1.1rem;
+    font-weight: 800;
+    font-family: var(--font-outfit);
+}
+
+/* --- 오른쪽 패널 및 탭 내비게이션 --- */
+.navigation-hub {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.nav-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 14px 8px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-btn:hover:not(.locked) {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-2px);
+}
+
+.nav-btn.active {
+    background: rgba(249, 115, 22, 0.12);
+    border-color: var(--primary-orange);
+    color: var(--text-primary);
+    box-shadow: 0 0 15px rgba(249, 115, 22, 0.15);
+}
+
+.nav-btn.locked {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.nav-icon {
+    font-size: 1.6rem;
+}
+
+.nav-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.lock-badge {
+    position: absolute;
+    bottom: 4px;
+    font-size: 0.62rem;
+    color: var(--primary-yellow);
+    background: rgba(0, 0, 0, 0.4);
+    padding: 1px 6px;
+    border-radius: 6px;
+}
+
+/* --- 룸 뷰어 및 탭 제어 --- */
+.room-viewer {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: var(--card-blur);
+    border-radius: 28px;
+    padding: 24px;
+    height: 480px;
+    overflow-y: auto;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.room-tab {
+    display: none;
+}
+
+.room-tab.active {
+    display: block;
+}
+
+.sub-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.sub-card h4 {
+    font-size: 1rem;
+    color: var(--primary-yellow);
+    margin-bottom: 12px;
+}
+
+/* --- 주방 서브 탭 --- */
+.ingredients-list-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    font-size: 0.85rem;
+}
+
+.options-flex {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+select {
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 10px;
+    color: var(--text-primary);
+    outline: none;
+}
+
+.saucing-area {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 14px;
+}
+
+.saucing-area label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.sauce-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    border: 1px solid transparent;
+}
+
+.radio-label input {
+    cursor: pointer;
+}
+
+.radio-label:has(input:checked) {
+    border-color: var(--primary-orange);
+    background: rgba(249, 115, 22, 0.1);
+}
+
+.radio-label.locked-sauce {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* --- 양념 제작소 --- */
+.sauce-craft-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.card-lock-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(9, 13, 22, 0.8);
+    backdrop-filter: blur(6px);
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+}
+
+.sauce-craft-flex {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 16px;
+}
+
+.materials-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 12px;
+}
+
+.mat-input-row {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    gap: 6px;
+}
+
+.mat-input-row span {
+    font-weight: 500;
+}
+
+.mat-input-row input {
+    width: 46px;
+    background: #0d121f;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border-radius: 6px;
+    padding: 4px;
+    text-align: center;
+    outline: none;
+}
+
+.mat-input-row small {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+}
+
+.mixing-vat-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.vat-wrapper {
+    position: relative;
+    width: 80px;
+    height: 80px;
+}
+
+.vat {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    background: #0c1221;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.vat.mixing {
+    animation: rotateMix 1.5s linear infinite;
+    border-color: var(--primary-yellow);
+}
+
+@keyframes rotateMix {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.vat-icon {
+    font-size: 2rem;
+    z-index: 2;
+}
+
+/* --- 재료 상점 탭 --- */
+.ingredients-market-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.market-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.market-card.locked-item {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.market-card.locked-item .item-visual,
+.market-card.locked-item h4,
+.market-card.locked-item .price-info {
+    opacity: 0.15;
+}
+
+.lvl-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -70%);
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    z-index: 2;
+}
+
+.item-visual {
+    font-size: 1.8rem;
+}
+
+.price-info {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.price-val {
+    color: var(--primary-yellow);
+}
+
+/* --- 업그레이드 및 직원 고용실 --- */
+.upgrades-list, .staff-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.upgrade-row, .staff-row {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.up-info h4, .staff-info h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.up-info p, .staff-info p.desc-text {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.staff-profile {
+    font-size: 2.2rem;
+}
+
+.staff-info {
+    flex: 1;
+}
+
+.staff-info .status-text {
+    font-size: 0.75rem;
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+/* --- 공통 버튼 디자인 --- */
+.btn {
+    border: none;
+    outline: none;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: var(--btn-primary);
+    color: white;
+}
+
+.btn-warning {
+    background: var(--btn-gold);
+    color: white;
+}
+
+.btn-buy, .btn-upgrade, .btn-hire {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    min-width: 90px;
+}
+
+.btn-buy:hover:not(:disabled),
+.btn-upgrade:hover:not(:disabled),
+.btn-hire:hover:not(:disabled) {
+    background: var(--primary-orange);
+    border-color: var(--primary-orange);
+    color: white;
+}
+
+.btn-unlock-fryer {
+    background: var(--btn-gold);
+    color: white;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+}
+
+/* --- 하단 영수증 주문판 --- */
+.receipts-board {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: var(--card-blur);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.receipts-title-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.receipts-title-bar h3 {
+    font-size: 1.1rem;
+    color: var(--primary-yellow);
+}
+
+.timer-desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.receipts-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    min-height: 160px;
+}
+
+.receipt-placeholder {
+    grid-column: span 4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 140px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    border: 2px dashed rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+}
+
+/* 영수증 카드 디자인 */
+.receipt-card {
+    background: #fefcf0;
+    color: #1e293b;
+    border-radius: 4px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    position: relative;
+    border-top: 5px dashed #ca8a04;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+}
+
+/* 영수증 찢어진 모양 테두리 효과 */
+.receipt-card::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: radial-gradient(circle, transparent, transparent 50%, #fefcf0 50%, #fefcf0 100%);
+    background-size: 10px 12px;
+    background-position: bottom;
+}
+
+.receipt-card.special-delivery {
+    background: #fff1f2;
+    border-top-color: #f43f5e;
+}
+
+.receipt-card.special-delivery::after {
+    background: radial-gradient(circle, transparent, transparent 50%, #fff1f2 50%, #fff1f2 100%);
+    background-size: 10px 12px;
+    background-position: bottom;
+}
+
+.receipt-card.incoming {
+    transform: translateY(30px) scale(0.9);
+    opacity: 0;
+}
+
+.receipt-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    color: #475569;
+    font-weight: 700;
+}
+
+.delivery-badge {
+    background: #f43f5e;
+    color: white;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.65rem;
+}
+
+.receipt-body {
+    flex: 1;
+    margin-bottom: 8px;
+}
+
+.receipt-item {
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #0f172a;
+}
+
+.receipt-reward {
+    font-size: 0.72rem;
+    color: #15803d;
+    margin-top: 4px;
+    font-weight: 700;
+}
+
+.receipt-timer-area {
+    margin-bottom: 12px;
+}
+
+.receipt-timer-lbl {
+    font-size: 0.65rem;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+}
+
+.receipt-progress {
+    width: 100%;
+    height: 4px;
+    background: #e2e8f0;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.receipt-timer-bar {
+    height: 100%;
+    background: #22c55e;
+    width: 100%;
+    transition: width 1s linear, background-color 1s ease;
+}
+
+.receipt-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    z-index: 2; /* 찢어진 하단 오버랩 방지 */
+}
+
+.btn-serve {
+    background: #10b981;
+    color: white;
+    font-size: 0.72rem;
+    padding: 6px;
+    border-radius: 6px;
+}
+
+.btn-serve:hover:not(:disabled) {
+    background: #059669;
+}
+
+.btn-reject {
+    background: #ef4444;
+    color: white;
+    font-size: 0.72rem;
+    padding: 6px;
+    border-radius: 6px;
+}
+
+.btn-reject:hover {
+    background: #dc2626;
+}
+
+/* --- 모달 공통 --- */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: #0d1322;
+    border: 1px solid var(--card-border);
+    border-radius: 28px;
+    padding: 28px;
+    max-width: 550px;
+    width: 90%;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+}
+
+.modal-header h2 {
+    font-size: 1.25rem;
+    color: var(--primary-yellow);
+}
+
+.btn-close {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.8rem;
+    cursor: pointer;
+}
+
+.btn-close:hover {
+    color: var(--text-primary);
+}
+
+/* 랭킹 보드 리스트 */
+.leaderboard {
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.leaderboard-header, .leaderboard-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 140px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+}
+
+.leaderboard-header {
+    background: rgba(255, 255, 255, 0.03);
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.leaderboard-row {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+    align-items: center;
+}
+
+.leaderboard-row.player {
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid var(--primary-yellow);
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.15);
+    font-weight: bold;
+}
+
+.leaderboard-row.player .brand {
+    color: var(--primary-yellow);
+}
+
+.leaderboard-row.player .score {
+    color: #fde047;
+}
+
+/* --- 엔딩 모달 특화 --- */
+.ending-content-card {
+    text-align: center;
+    background: radial-gradient(circle at center, #1e1104 0%, #090d16 100%);
+    border: 2px solid var(--primary-yellow);
+    max-width: 500px;
+    padding: 32px;
+}
+
+.ending-content-card h1 {
+    font-size: 1.8rem;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #fbbf24, #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.ending-content-card h2 {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+.ending-mascot {
+    font-size: 3.5rem;
+    margin: 16px 0;
+    animation: rotateMascot 4s infinite linear;
+}
+
+@keyframes rotateMascot {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+.ending-stats {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+
+.ending-stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+}
+
+.ending-story {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+/* --- 꽃가루 흩날림 효과 --- */
+.confetti-container {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.confetti {
+    position: absolute;
+    width: 6px;
+    height: 12px;
+    opacity: 0.85;
+    animation: fall 3s infinite linear;
+}
+
+@keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); }
+    100% { transform: translateY(400px) rotate(360deg); }
+}
+
+/* --- 추월 알림 토스트 슬라이드 --- */
+.overtake-banner {
+    position: fixed;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #ca8a04, #eab308);
+    color: black;
+    font-weight: bold;
+    padding: 10px 24px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(202, 138, 4, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    z-index: 200;
+    transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.overtake-banner.show {
+    top: 24px;
+}
+
+/* --- 레벨업 대형 알림 토스트 --- */
+.levelup-toast {
+    position: fixed;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #f97316, #fbbf24);
+    color: black;
+    border-radius: 16px;
+    padding: 14px 28px;
+    box-shadow: 0 10px 30px rgba(249, 115, 22, 0.4);
+    text-align: center;
+    z-index: 200;
+    transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.levelup-toast.show {
+    bottom: 40px;
+}
+
+.toast-title {
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.toast-desc {
+    font-size: 0.8rem;
+}
+
+/* --- 패널티 알림 토스트 --- */
+.penalty-toast {
+    position: fixed;
+    top: -70px;
+    right: 24px;
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: white;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.45);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    z-index: 250;
+    transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.penalty-toast.show {
+    top: 24px;
+}
+
+.penalty-icon {
+    font-size: 1.3rem;
+    animation: shakeWarn 0.5s ease-in-out 2;
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+@keyframes shakeWarn {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+/* --- 모바일 장치 대응 --- */
+@media (max-width: 1024px) {
+    body {
+        padding: 10px;
+    }
+    
+    .game-board {
+        grid-template-columns: 1fr;
+    }
+    
+    .receipts-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .receipt-placeholder {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 600px) {
+    .stats-panel {
+        gap: 12px;
+    }
+    
+    .stat-item .val {
+        font-size: 1.1rem;
+    }
+    
+    .navigation-hub {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .receipts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .receipt-placeholder {
+        grid-column: span 1;
+    }
+    
+    .materials-inputs {
+        grid-template-columns: 1fr;
+    }
+    
+    .sauce-craft-flex {
+        grid-template-columns: 1fr;
+    }
+}

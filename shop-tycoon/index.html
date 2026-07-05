@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>크리스피 치킨 타이쿤 - Crispy Chicken Tycoon</title>
+    <meta name="description" content="치킨을 튀겨서 세계 최고의 치킨 프랜차이즈 제국을 세우는 경영 시뮬레이션 게임입니다.">
+    <!-- Google Fonts: Outfit, Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 배경 데코레이션 -->
+    <div class="bg-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <!-- 추월 알림 배너 -->
+    <div id="overtakeBanner" class="overtake-banner">
+        <span class="emoji">🏆</span>
+        <span id="overtakeMsg" class="msg">랭킹 추월! 8위 등극!</span>
+    </div>
+
+    <!-- 레벨업 토스트 -->
+    <div id="levelUpToast" class="levelup-toast">
+        <div class="toast-title">LEVEL UP! 🎉</div>
+        <div id="levelUpDetails" class="toast-desc">레벨 2 달성! 새로운 재료 해금!</div>
+    </div>
+
+    <div class="game-wrapper">
+        <!-- 상단 스태츠 헤더 -->
+        <header class="game-header">
+            <div class="logo-area">
+                <span class="logo-emoji">🍗</span>
+                <h1>치킨스타</h1>
+            </div>
+            
+            <div class="stats-panel">
+                <div class="stat-item" title="현재 레벨 (골드 누적으로 자동 상승)">
+                    <span class="label">LEVEL</span>
+                    <span id="lblLevel" class="val text-gold">1</span>
+                </div>
+                <div class="stat-item" title="현재 보유 코인">
+                    <span class="label">COIN</span>
+                    <span id="lblGold" class="val text-yellow">0G</span>
+                </div>
+                <div class="stat-item" title="누적 획득 골드">
+                    <span class="label">LIFETIME</span>
+                    <span id="lblLifetimeGold" class="val text-muted">0G</span>
+                </div>
+                <div class="stat-item" title="오늘 판매한 치킨 수">
+                    <span class="label">SOLD</span>
+                    <span id="lblSold" class="val">0</span>
+                </div>
+            </div>
+
+            <div class="header-buttons">
+                <button id="btnRanking" class="btn-icon" title="세계 랭킹 보기">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34M12 2a7 7 0 0 1 7 7c0 2.56-1.24 4.59-3 5.43v1.57h-8v-1.57C6.24 13.59 5 11.56 5 9a7 7 0 0 1 7-7z"/></svg>
+                </button>
+                <button id="btnReset" class="btn-icon" title="게임 초기화">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 메인 게임 보드 -->
+        <main class="game-board">
+            <!-- 왼쪽: 홈 / 작업 대시보드 -->
+            <section class="left-board">
+                <div class="board-card shop-status-card">
+                    <div class="status-header">
+                        <h2>매장 영업 상태</h2>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="openShopToggle">
+                            <label for="openShopToggle"></label>
+                        </div>
+                    </div>
+                    <div class="status-body">
+                        <div id="shopSign" class="shop-sign closed">영업 종료</div>
+                        <p class="status-desc">장사 시작 스위치를 켜면 손님이 주문을 시작합니다!</p>
+                    </div>
+                </div>
+
+                <!-- 튀김기 (Fryers) 관리 영역 -->
+                <div class="board-card fryers-card">
+                    <h3>주방 튀김기</h3>
+                    <div class="fryers-grid">
+                        <!-- 튀김기 1 -->
+                        <div class="fryer-slot active" id="fryer-1">
+                            <div class="fryer-header">
+                                <span class="fryer-name">1호 튀김기</span>
+                                <span class="fryer-status-lbl">대기 중</span>
+                            </div>
+                            <div class="fryer-visual">
+                                <div class="oil-bubble"></div>
+                                <span class="fry-emoji font-large">🍗</span>
+                            </div>
+                            <div class="fryer-progress">
+                                <div class="progress-bar" id="fryer-1-bar"></div>
+                            </div>
+                            <div class="fryer-actions">
+                                <button class="btn btn-primary btn-fry" data-fryer-id="1">후라이드 튀기기</button>
+                            </div>
+                        </div>
+
+                        <!-- 튀김기 2 -->
+                        <div class="fryer-slot locked" id="fryer-2" data-unlock-cost="150">
+                            <div class="lock-overlay">
+                                <span>🔒 2호 튀김기</span>
+                                <small>잠금 해제: 150G</small>
+                                <button class="btn btn-unlock-fryer" data-fryer-id="2">해금</button>
+                            </div>
+                        </div>
+
+                        <!-- 튀김기 3 -->
+                        <div class="fryer-slot locked" id="fryer-3" data-unlock-cost="400">
+                            <div class="lock-overlay">
+                                <span>🔒 3호 튀김기</span>
+                                <small>잠금 해제: 400G</small>
+                                <button class="btn btn-unlock-fryer" data-fryer-id="3">해금</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 요리 인벤토리 현황 -->
+                <div class="board-card stock-card">
+                    <h3>요리 보관대 (치킨 재고)</h3>
+                    <div id="stockGrid" class="stock-grid">
+                        <div class="stock-item" id="stock-fried">
+                            <span class="stock-icon">🍗</span>
+                            <span class="stock-name">후라이드</span>
+                            <span class="stock-qty" id="qty-fried">0</span>
+                        </div>
+                        <div class="stock-item locked" id="stock-sauce">
+                            <span class="stock-icon">🌶️</span>
+                            <span class="stock-name">양념치킨</span>
+                            <span class="stock-qty" id="qty-sauce">0</span>
+                        </div>
+                        <div class="stock-item locked" id="stock-soy">
+                            <span class="stock-icon">🧄</span>
+                            <span class="stock-name">간장치킨</span>
+                            <span class="stock-qty" id="qty-soy">0</span>
+                        </div>
+                        <div class="stock-item locked" id="stock-honey">
+                            <span class="stock-icon">🍯</span>
+                            <span class="stock-name">허니버터</span>
+                            <span class="stock-qty" id="qty-honey">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 오른쪽: 이동 버튼 네비게이션 및 방 뷰어 -->
+            <section class="right-board">
+                <!-- 홈화면 해금 버튼 목록 -->
+                <div class="navigation-hub">
+                    <button class="nav-btn active" id="nav-kitchen" data-tab="tab-kitchen">
+                        <span class="nav-icon">🍳</span>
+                        <span class="nav-label">주방 요리실</span>
+                    </button>
+                    
+                    <button class="nav-btn locked" id="nav-shop" data-tab="tab-shop" data-unlock="100">
+                        <span class="nav-icon">🛒</span>
+                        <span class="nav-label">재료 상점</span>
+                        <span class="lock-badge">100G 필요</span>
+                    </button>
+                    
+                    <button class="nav-btn locked" id="nav-upgrades" data-tab="tab-upgrades" data-unlock="500">
+                        <span class="nav-icon">🧪</span>
+                        <span class="nav-label">업그레이드 룸</span>
+                        <span class="lock-badge">500G 필요</span>
+                    </button>
+                    
+                    <button class="nav-btn locked" id="nav-staff" data-tab="tab-staff" data-unlock="1500">
+                        <span class="nav-icon">💼</span>
+                        <span class="nav-label">직원 고용실</span>
+                        <span class="lock-badge">1500G 필요</span>
+                    </button>
+                </div>
+
+                <!-- 룸 컨텐츠 컨테이너 -->
+                <div class="room-viewer">
+                    <!-- 룸 1: 주방 요리실 (기본) -->
+                    <div id="tab-kitchen" class="room-tab active">
+                        <div class="kitchen-content">
+                            <!-- 식재료 보유 현황 -->
+                            <div class="sub-card ingredients-summary">
+                                <h4>재고 요약</h4>
+                                <div class="ingredients-list-summary">
+                                    <div class="ing-item-sum" title="생닭 수량">🐔 생닭: <b id="sum-chicken">무제한</b></div>
+                                    <div class="ing-item-sum" title="현재 선택된 튀김가루">🌾 가루: <b id="sum-flour">일반 밀가루</b></div>
+                                    <div class="ing-item-sum" title="현재 선택된 식용유">🛢️ 오일: <b id="sum-oil">대두유</b></div>
+                                    <div class="ing-item-sum" title="보유 중인 소스">🌶️ 소스: <b id="sum-sauces-count">0</b>개</div>
+                                </div>
+                            </div>
+
+                            <!-- 조리 모드 설정 -->
+                            <div class="sub-card cooking-selector">
+                                <h4>치킨 튀기기 옵션</h4>
+                                <p class="desc">튀겨질 치킨에 들어갈 재료들을 고르세요. 가루와 오일 종류는 재료 상점에서 구매할 수 있습니다.</p>
+                                
+                                <div class="options-flex">
+                                    <div class="form-group">
+                                        <label for="selFlour">튀김가루 선택</label>
+                                        <select id="selFlour">
+                                            <option value="basic">일반 밀가루 (기본)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="selOil">식용유 선택</label>
+                                        <select id="selOil">
+                                            <option value="soy">대두유 (기본)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="saucing-area" id="saucingArea">
+                                    <label>양념 소스 바르기</label>
+                                    <div class="sauce-radio-group">
+                                        <label class="radio-label">
+                                            <input type="radio" name="cookSauce" value="none" checked> 후라이드
+                                        </label>
+                                        <label class="radio-label locked-sauce" id="lbl-sauce-yang">
+                                            <input type="radio" name="cookSauce" value="yang" disabled> 양념 소스
+                                        </label>
+                                        <label class="radio-label locked-sauce" id="lbl-sauce-soy">
+                                            <input type="radio" name="cookSauce" value="soy" disabled> 간장 소스
+                                        </label>
+                                        <label class="radio-label locked-sauce" id="lbl-sauce-honey">
+                                            <input type="radio" name="cookSauce" value="honey" disabled> 허니버터
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 양념 제작소 (Sauce Lab) - 레벨 3 해금 -->
+                            <div class="sub-card sauce-craft-card locked" id="sauceCraftCard">
+                                <div class="card-lock-overlay" id="sauceLabLock">
+                                    <span>🔒 양념 제작소 (레벨 3 해금)</span>
+                                </div>
+                                <div class="sauce-lab-header">
+                                    <h4>🧪 양념 제작소 (Sauce Lab)</h4>
+                                    <span class="helper-text">재료 비율을 맞춰 믹싱하세요. 성공 시 메뉴가 해금됩니다!</span>
+                                </div>
+                                
+                                <div class="sauce-craft-flex">
+                                    <!-- 재료 선택 및 슬라이더 -->
+                                    <div class="materials-inputs">
+                                        <div class="mat-input-row" data-mat="gogi">
+                                            <span>고추장</span>
+                                            <input type="number" min="0" max="10" value="0" id="num-gogi">
+                                            <small id="max-gogi">보유: 0</small>
+                                        </div>
+                                        <div class="mat-input-row" data-mat="ganjang">
+                                            <span>간장</span>
+                                            <input type="number" min="0" max="10" value="0" id="num-ganjang">
+                                            <small id="max-ganjang">보유: 0</small>
+                                        </div>
+                                        <div class="mat-input-row" data-mat="garlic">
+                                            <span>다진 마늘</span>
+                                            <input type="number" min="0" max="10" value="0" id="num-garlic">
+                                            <small id="max-garlic">보유: 0</small>
+                                        </div>
+                                        <div class="mat-input-row" data-mat="honey">
+                                            <span>꿀</span>
+                                            <input type="number" min="0" max="10" value="0" id="num-honey">
+                                            <small id="max-honey">보유: 0</small>
+                                        </div>
+                                        <div class="mat-input-row" data-mat="chili">
+                                            <span>고춧가루</span>
+                                            <input type="number" min="0" max="10" value="0" id="num-chili">
+                                            <small id="max-chili">보유: 0</small>
+                                        </div>
+                                        <div class="mat-input-row" data-mat="sugar">
+                                            <span>설탕</span>
+                                            <input type="number" min="0" max="10" value="0" id="num-sugar">
+                                            <small id="max-sugar">보유: 0</small>
+                                        </div>
+                                        <div class="mat-input-row" data-mat="syrup">
+                                            <span>물엿</span>
+                                            <input type="number" min="0" max="10" value="0" id="num-syrup">
+                                            <small id="max-syrup">보유: 0</small>
+                                        </div>
+                                        <div class="mat-input-row" data-mat="butter">
+                                            <span>버터</span>
+                                            <input type="number" min="0" max="10" value="0" id="num-butter">
+                                            <small id="max-butter">보유: 0</small>
+                                        </div>
+                                    </div>
+
+                                    <!-- 믹싱 시각화 및 실행 -->
+                                    <div class="mixing-vat-area">
+                                        <div class="vat-wrapper">
+                                            <div class="vat" id="vatMixer">
+                                                <div class="liquid"></div>
+                                                <span class="vat-icon">🧪</span>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-warning" id="btnMixSauce">소스 믹싱하기</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 룸 2: 재료 상점 -->
+                    <div id="tab-shop" class="room-tab">
+                        <div class="shop-content">
+                            <h3>🛒 재료 상점 (Ingredient Shop)</h3>
+                            <p class="desc">치킨을 튀기고 소스를 만들기 위한 식재료들을 구매합니다.</p>
+                            
+                            <div class="ingredients-market-grid">
+                                <!-- 생닭 -->
+                                <div class="market-card" id="market-chicken">
+                                    <div class="item-visual">🐔</div>
+                                    <h4>생닭 (10마리)</h4>
+                                    <p class="price-info">비용: <b class="price-val">50G</b></p>
+                                    <button class="btn btn-buy" data-item="chicken" data-cost="50" data-qty="10">구매</button>
+                                </div>
+
+                                <!-- 튀김가루 (크리스피) -->
+                                <div class="market-card locked-item" id="market-flour-crispy" data-level="2">
+                                    <div class="item-visual">🌾</div>
+                                    <h4>크리스피 가루 (5회)</h4>
+                                    <p class="price-info">비용: <b class="price-val">30G</b></p>
+                                    <span class="lvl-badge">Level 2 필요</span>
+                                    <button class="btn btn-buy" data-item="flour-crispy" data-cost="30" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 튀김가루 (쌀가루) -->
+                                <div class="market-card locked-item" id="market-flour-rice" data-level="6">
+                                    <div class="item-visual">🌾</div>
+                                    <h4>건강 쌀가루 (5회)</h4>
+                                    <p class="price-info">비용: <b class="price-val">60G</b></p>
+                                    <span class="lvl-badge">Level 6 필요</span>
+                                    <button class="btn btn-buy" data-item="flour-rice" data-cost="60" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 오일 (카놀라유) -->
+                                <div class="market-card locked-item" id="market-oil-canola" data-level="2">
+                                    <div class="item-visual">🛢️</div>
+                                    <h4>카놀라유 (5회)</h4>
+                                    <p class="price-info">비용: <b class="price-val">40G</b></p>
+                                    <span class="lvl-badge">Level 2 필요</span>
+                                    <button class="btn btn-buy" data-item="oil-canola" data-cost="40" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 오일 (올리브유) -->
+                                <div class="market-card locked-item" id="market-oil-olive" data-level="8">
+                                    <div class="item-visual">🛢️</div>
+                                    <h4>프리미엄 올리브유 (5회)</h4>
+                                    <p class="price-info">비용: <b class="price-val">100G</b></p>
+                                    <span class="lvl-badge">Level 8 필요</span>
+                                    <button class="btn btn-buy" data-item="oil-olive" data-cost="100" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 고추장 -->
+                                <div class="market-card locked-item" id="market-mat-gogi" data-level="3">
+                                    <div class="item-visual">🌶️</div>
+                                    <h4>고추장 (5개)</h4>
+                                    <p class="price-info">비용: <b class="price-val">20G</b></p>
+                                    <span class="lvl-badge">Level 3 필요</span>
+                                    <button class="btn btn-buy" data-item="mat-gogi" data-cost="20" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 간장 -->
+                                <div class="market-card locked-item" id="market-mat-ganjang" data-level="4">
+                                    <div class="item-visual">🍶</div>
+                                    <h4>간장 (5개)</h4>
+                                    <p class="price-info">비용: <b class="price-val">20G</b></p>
+                                    <span class="lvl-badge">Level 4 필요</span>
+                                    <button class="btn btn-buy" data-item="mat-ganjang" data-cost="20" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 다진 마늘 -->
+                                <div class="market-card locked-item" id="market-mat-garlic" data-level="3">
+                                    <div class="item-visual">🧄</div>
+                                    <h4>다진 마늘 (5개)</h4>
+                                    <p class="price-info">비용: <b class="price-val">15G</b></p>
+                                    <span class="lvl-badge">Level 3 필요</span>
+                                    <button class="btn btn-buy" data-item="mat-garlic" data-cost="15" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 꿀 -->
+                                <div class="market-card locked-item" id="market-mat-honey" data-level="4">
+                                    <div class="item-visual">🍯</div>
+                                    <h4>천연 꿀 (5개)</h4>
+                                    <p class="price-info">비용: <b class="price-val">35G</b></p>
+                                    <span class="lvl-badge">Level 4 필요</span>
+                                    <button class="btn btn-buy" data-item="mat-honey" data-cost="35" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 고춧가루 -->
+                                <div class="market-card locked-item" id="market-mat-chili" data-level="3">
+                                    <div class="item-visual">🌶️</div>
+                                    <h4>고춧가루 (5개)</h4>
+                                    <p class="price-info">비용: <b class="price-val">15G</b></p>
+                                    <span class="lvl-badge">Level 3 필요</span>
+                                    <button class="btn btn-buy" data-item="mat-chili" data-cost="15" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 설탕 -->
+                                <div class="market-card locked-item" id="market-mat-sugar" data-level="3">
+                                    <div class="item-visual">🍬</div>
+                                    <h4>설탕 (5개)</h4>
+                                    <p class="price-info">비용: <b class="price-val">10G</b></p>
+                                    <span class="lvl-badge">Level 3 필요</span>
+                                    <button class="btn btn-buy" data-item="mat-sugar" data-cost="10" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 물엿 -->
+                                <div class="market-card locked-item" id="market-mat-syrup" data-level="3">
+                                    <div class="item-visual">🍯</div>
+                                    <h4>물엿 (5개)</h4>
+                                    <p class="price-info">비용: <b class="price-val">10G</b></p>
+                                    <span class="lvl-badge">Level 3 필요</span>
+                                    <button class="btn btn-buy" data-item="mat-syrup" data-cost="10" data-qty="5" disabled>구매</button>
+                                </div>
+
+                                <!-- 버터 -->
+                                <div class="market-card locked-item" id="market-mat-butter" data-level="9">
+                                    <div class="item-visual">🧈</div>
+                                    <h4>버터 (5개)</h4>
+                                    <p class="price-info">비용: <b class="price-val">40G</b></p>
+                                    <span class="lvl-badge">Level 9 필요</span>
+                                    <button class="btn btn-buy" data-item="mat-butter" data-cost="40" data-qty="5" disabled>구매</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 룸 3: 업그레이드 룸 -->
+                    <div id="tab-upgrades" class="room-tab">
+                        <div class="upgrades-content">
+                            <h3>🧪 업그레이드 룸 (Upgrade Room)</h3>
+                            <p class="desc">매장의 기계 장비 속도를 개선하고 요리 원가를 절감할 기술적 강화를 진행합니다.</p>
+                            
+                            <div class="upgrades-list">
+                                <!-- 업그레이드 1: 튀김기 속도 강화 -->
+                                <div class="upgrade-row" id="up-speed">
+                                    <div class="up-info">
+                                        <h4>🚀 쾌속 튀김 모터 장착</h4>
+                                        <p>치킨 튀기는 시간을 15% 단축합니다. (현재 효과: <span id="lblSpeedVal">기본</span>)</p>
+                                    </div>
+                                    <button class="btn btn-upgrade" data-upgrade="speed" data-cost="200">200G 강화</button>
+                                </div>
+
+                                <!-- 업그레이드 2: 단가 상향 (메뉴 패키징 개선) -->
+                                <div class="upgrade-row" id="up-package">
+                                    <div class="up-info">
+                                        <h4>📦 고급스러운 치킨 상자 도입</h4>
+                                        <p>치킨 1마리당 영구적으로 판매 골드가 +10G 증가합니다.</p>
+                                    </div>
+                                    <button class="btn btn-upgrade" data-upgrade="package" data-cost="350">350G 강화</button>
+                                </div>
+
+                                <!-- 업그레이드 3: 발주 비용 절약 (물류 제휴) -->
+                                <div class="upgrade-row" id="up-shipping">
+                                    <div class="up-info">
+                                        <h4>🚛 물류 도매 계약</h4>
+                                        <p>재료 상점의 모든 재료 발주 비용을 10% 절감합니다.</p>
+                                    </div>
+                                    <button class="btn btn-upgrade" data-upgrade="shipping" data-cost="500">500G 강화</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 룸 4: 직원 고용실 -->
+                    <div id="tab-staff" class="room-tab">
+                        <div class="staff-content">
+                            <h3>💼 직원 고용실 (Staff Office)</h3>
+                            <p class="desc">직원을 채용하여 손님 접객, 튀김 조리, 배달 프로세스를 완전히 자동화하십시오.</p>
+                            
+                            <div class="staff-list">
+                                <!-- 직원 1: 주방 알바 (자동 조리) -->
+                                <div class="staff-row" id="staff-chef">
+                                    <div class="staff-profile">👩‍🍳</div>
+                                    <div class="staff-info">
+                                        <h4>주방 보조 (김알바)</h4>
+                                        <p class="desc-text">재료가 있으면 대기 중인 튀김기에서 후라이드 치킨을 자동으로 튀깁니다.</p>
+                                        <p class="status-text">상태: <span class="lbl-status text-red">미고용</span></p>
+                                    </div>
+                                    <button class="btn btn-hire" data-staff="chef" data-cost="800">800G 고용</button>
+                                </div>
+
+                                <!-- 직원 2: 배달 라이더 (자동 서빙) -->
+                                <div class="staff-row" id="staff-rider">
+                                    <div class="staff-profile">🛵</div>
+                                    <div class="staff-info">
+                                        <h4>배달 라이더 (박라이더)</h4>
+                                        <p class="desc-text">재고에 치킨이 확보되면 대기 중인 주문 영수증을 즉시 자동 서빙 완료합니다.</p>
+                                        <p class="status-text">상태: <span class="lbl-status text-red">미고용</span></p>
+                                    </div>
+                                    <button class="btn btn-hire" data-staff="rider" data-cost="1200">1200G 고용</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 하단 영수증 주문판 영역 -->
+        <footer class="receipts-board">
+            <div class="receipts-title-bar">
+                <h3>📋 주문 현황판 (영수증 리스트)</h3>
+                <span class="timer-desc">⚠️ 시간 초과 시 -100G, 거부 시 -400G 패널티! (레벨 비례 증가, 최대 -10,000G)</span>
+            </div>
+            
+            <div id="receiptsGrid" class="receipts-grid">
+                <!-- 영수증 슬롯들이 여기에 동적으로 생성됨 -->
+                <div class="receipt-placeholder">영업이 시작되면 여기에 손님들의 주문서가 영수증 형태로 출력됩니다.</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 세계 랭킹 모달 -->
+    <div id="rankingModal" class="modal">
+        <div class="modal-content ranking-content">
+            <div class="modal-header">
+                <h2>🏆 세계 치킨 명예의 전당 (World Ranking)</h2>
+                <button class="btn-close" id="btnCloseRanking">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="ranking-desc">실시간으로 경쟁하는 전 세계 치킨 타이쿤 랭킹입니다. 라이벌의 골드를 추월하십시오!</p>
+                <div class="leaderboard">
+                    <div class="leaderboard-header">
+                        <span class="rank">순위</span>
+                        <span class="brand">매장명 (구단주)</span>
+                        <span class="score">누적 골드</span>
+                    </div>
+                    <div id="rankingList" class="leaderboard-list">
+                        <!-- 랭킹 데이터가 동적으로 채워짐 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 최종 20레벨 엔딩 모달 -->
+    <div id="endingModal" class="modal">
+        <div class="modal-content ending-content-card">
+            <div class="confetti-container" id="confettiContainer"></div>
+            <h1>🎉 치킨 신화 완성! 🎉</h1>
+            <h2>세계 치킨 제국 등극을 축하합니다!</h2>
+            
+            <div class="ending-mascot">👑🍗👑</div>
+            
+            <div class="ending-stats">
+                <div class="ending-stat-row">
+                    <span>최종 매장 등급:</span>
+                    <span class="text-gold" id="ending-lbl-level">Level 20</span>
+                </div>
+                <div class="ending-stat-row">
+                    <span>최종 누적 매출액:</span>
+                    <span class="text-yellow" id="ending-lbl-gold">60,000G</span>
+                </div>
+                <div class="ending-stat-row">
+                    <span>총 튀겨서 판매한 치킨 수:</span>
+                    <span id="ending-lbl-sold">0개</span>
+                </div>
+            </div>
+
+            <p class="ending-story">
+                골목길 작은 통닭집으로 시작했던 매장은, 전 세계 모든 골목마다 황금빛 튀김 냄새를 풍기는 전설적인 치킨 프랜차이즈가 되었습니다! 이제 당신의 지점들은 전 세계 요식업계를 지배하고 있습니다.
+            </p>
+
+            <div class="ending-buttons">
+                <button id="btnInfiniteMode" class="btn btn-warning btn-block">무한 모드로 계속 플레이하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
